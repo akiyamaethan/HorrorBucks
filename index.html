@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Welcome to HorrorBucks</title>
+    <style>
+        :root { --green: #00ff41; --pink: #ff69b4; --bg: #0a0a0a; --panel: #1a1a1a; }
+        body { background: var(--bg); color: var(--green); font-family: 'Courier New', monospace; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        #vending-machine { background: var(--panel); border: 2px solid #333; width: 480px; padding: 25px; border-radius: 10px; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        .screen { background: #000; border: 1px solid var(--green); padding: 20px; min-height: 100px; margin-bottom: 20px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 1.1rem; box-shadow: inset 0 0 15px rgba(0,255,65,0.1); transition: border-color 0.3s; }
+        .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        button { background: #222; border: 1px solid var(--green); color: var(--green); padding: 12px; cursor: pointer; text-transform: uppercase; font-family: inherit; font-size: 0.75rem; transition: 0.2s; }
+        button:hover { background: var(--green); color: #000; }
+        .btn-whimsy { border-color: var(--pink); color: var(--pink); }
+        .btn-whimsy:hover { background: var(--pink); color: #000; }
+    </style>
+</head>
+<body>
+
+    <div id="vending-machine">
+        <div class="screen" id="output">SYSTEM READY. PLEASE SELECT FORMULA.</div>
+        <div class="controls">
+            <button onclick="generate('sugar_shock')">Sugar Shock</button>
+            <button onclick="generate('corporate_void')">Corporate Slop</button>
+            <button onclick="generate('cardiac_arrest')">Cardiac Arrest</button>
+            <button class="btn-whimsy" onclick="generate('bistro_whimsy')">The Other Kind of Corporate Slop</button>
+            <button style="grid-column: span 2;" onclick="generate('origin')">Randomize</button>
+        </div>
+    </div>
+
+    <script>
+        const Tracery = (function() {
+            function Grammar(raw) {
+                this.symbols = {};
+                for (let key in raw) { this.symbols[key] = Array.isArray(raw[key]) ? raw[key] : [raw[key]]; }
+            }
+            Grammar.prototype.flatten = function(rule) { return this.expand(rule); };
+            Grammar.prototype.expand = function(str) {
+                const self = this;
+                str = str.replace(/\[([^:]+):([^\]]+)\]/g, (match, key, val) => {
+                    self.symbols[key] = [self.expand(val)];
+                    return "";
+                });
+                return str.replace(/#([^#]+)#/g, (match, key) => {
+                    const rules = self.symbols[key];
+                    if (!rules) return "((" + key + "))";
+                    return self.expand(rules[Math.floor(Math.random() * rules.length)]);
+                });
+            };
+            return { createGrammar: (obj) => new Grammar(obj) };
+        })();
+        //This grammar was written by Ethan Akiyama, the rest of the page is entirely vibe coded with gemini
+        const grammarData = {
+            "origin": ["#sugar_shock#", "#corporate_void#", "#cardiac_arrest#", "#bistro_whimsy#"],
+            "display": ["#size# #prefix# #main_flavor# #base# #suffix#. #side_effect#"],
+            "b_display": ["#b_size# #prefix# #main_flavor# #base# #suffix#. #side_effect#"],
+            
+            "bistro_whimsy": ["MARKER_WHIMSY[prefix:#b_adj#][main_flavor:#b_flavor#][base:#b_base#][suffix:#b_suffix#][side_effect:#b_effect#]#b_display#"],
+            "b_adj": ["Splendito", "Artisanal", "Cloud-Mist", "Velvet-Press", "Cascading", "Ethereal", "Sun-Dappled"],
+            "b_flavor": ["Caramel-Infused", "Toasted Nutmeg", "Fair-Trade Bean", "Spiced Botanical", "Lavender-Hazed"],
+            "b_base": ["Crema-Latte", "Whipped-Froth", "Infusion", "Double-Brew", "Nectar-Drip"],
+            "b_suffix": ["with a swirl of organic starlight", "garnished with a dusting of hope", "served at the temperature of a summer afternoon", "whispered into a biodegradable cup"],
+            "b_effect": ["You will suddenly feel like writing a screenplay.", "You feel 15% more sophisticated.", "You might start using words like 'unctuous'.", "How demure.", "You feel a sudden urge to buy a typewriter."],
+            "b_size": ["Piccolo", "Medio", "Enorme"],
+            "sugar_shock": ["[prefix:#sugar_adj#][main_flavor:#sugar_flavor#][base:#sugar_base#][suffix:#sugar_post#][side_effect:#sugar_effect#]#display#"],
+            "corporate_void": ["[prefix:#corp_adj#][main_flavor:#corp_flavor#][base:#corp_base#][suffix:#corp_post#][side_effect:#corp_effect#]#display#"],
+            "cardiac_arrest": ["[prefix:#med_adj#][main_flavor:#med_flavor#][base:#med_base#][suffix:#med_post#][side_effect:#med_effect#]#display#"],
+            "size": ["Small Dose of", "Industrial-Grade", "Lethal", "Class-Action", "Mega-Gulp", "Grandioso"],
+            "sugar_adj": ["Syrup-Logged", "Glucose-Glazed", "Type 4 Diabetic", "Hyper-Sweetened"],
+            "sugar_flavor": ["High Fructose", "Red Dye #40", "Artificial Marshmallow"],
+            "sugar_base": ["Sludge", "Nectar", "Icing-Extract"],
+            "sugar_post": ["topped with 50g of refined sugar extract", "infused with cavity-essence"],
+            "sugar_effect": ["Your vision will begin to blur immediately.", "Your teeth feel soft."],
+            "corp_adj": ["Quarterly", "Synergized", "Downsized", "Equity-Based"],
+            "corp_flavor": ["Shareholder-Approved", "Profit-Margin", "Cost-Cutting"],
+            "corp_base": ["Liquid-Debt", "Bailout-Broth", "Infrastructure-Tears"],
+            "corp_post": ["served in a non-recyclable lie", "garnished with a NDA"],
+            "corp_effect": ["Proceeds will be used to lobby against your interests.", "You are now legally a subsidiary."],
+            "med_adj": ["Palpitating", "Arrhythmic", "Ventricular", "Fibrillating"],
+            "med_flavor": ["Synthetic-Adrenaline", "Norepinephrine", "Pure Caffeine-Anhydrous"],
+            "med_base": ["Tachycardia-Tea", "Defibrillator-Drip", "Pulse-Pounder"],
+            "med_post": ["with a side of Panic-Attack", "served in a sterile syringe", "served with a line of pure Columbian caffeine"],
+            "med_effect": ["Your heart may suddenly beat louder.", "Sleep is no longer an option.", "This one has no side effects", "Would you like to re-use your syringe from last time?"]
+        };
+
+        const myGrammar = Tracery.createGrammar(grammarData);
+
+        function generate(tone) {
+            const screen = document.getElementById('output');
+            let result = myGrammar.flatten("#" + tone + "#");
+            
+            if (result.includes("MARKER_WHIMSY")) {
+                result = result.replace("MARKER_WHIMSY", ""); 
+                screen.style.borderColor = 'var(--pink)';
+                screen.style.boxShadow = 'inset 0 0 15px rgba(255, 105, 180, 0.2)';
+            } else {
+                screen.style.borderColor = 'var(--green)';
+                screen.style.boxShadow = 'inset 0 0 15px rgba(0, 255, 65, 0.1)';
+            }
+            
+            screen.innerText = result;
+        }
+    </script>
+</body>
+</html>
